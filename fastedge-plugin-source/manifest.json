@@ -240,6 +240,23 @@
       "required": false,
       "description": "Cache Basic example — scaffold blueprint (atomic per-POP key/value store: set/get/exists/delete)"
     },
+    "cache-purge-blueprint": {
+      "files": [
+        "examples/cache-purge/src/index.js",
+        "examples/cache-purge/package.json"
+      ],
+      "required": false,
+      "description": "Cache Purge example — scaffold blueprint (bulk invalidation with Cache.purge and Cache.purgePrefix)"
+    },
+    "cache-purge-pattern": {
+      "files": [
+        "examples/cache-purge/src/index.js",
+        "examples/cache-purge/package.json",
+        "examples/cache-purge/README.md"
+      ],
+      "required": false,
+      "description": "Cache Purge example — docs pattern extraction"
+    },
     "kv-store-basic-blueprint": {
       "files": [
         "examples/kv-store-basic/src/index.js",
@@ -495,6 +512,14 @@
 
     "cache-basic-blueprint": {
       "reference_file": "plugins/gcore-fastedge/skills/scaffold/reference/http/cache-basic-ts.md",
+      "section": null
+    },
+    "cache-purge-blueprint": {
+      "reference_file": "plugins/gcore-fastedge/skills/scaffold/reference/http/cache-purge-ts.md",
+      "section": null
+    },
+    "cache-purge-pattern": {
+      "reference_file": "plugins/gcore-fastedge/skills/fastedge-docs/reference/http/examples-cache-purge-js.md",
       "section": null
     },
     "kv-store-basic-blueprint": {
