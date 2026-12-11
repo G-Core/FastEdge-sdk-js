@@ -28,6 +28,7 @@ the package's `engines` field.
 | --------------------------------------------- | --------------------------------------------------- |
 | [Quickstart](quickstart.md)                   | Installation and first build                        |
 | [SDK Runtime API](SDK_API.md)                 | Environment, KV Store, Cache, Secrets, and Web APIs |
+| [Databases](DATABASE.md)                      | Query a bound Database with `fastedge::db/sql`      |
 | [fastedge-build CLI](BUILD_CLI.md)            | Compile JavaScript to WebAssembly                   |
 | [fastedge-init CLI](INIT_CLI.md)              | Scaffold a new FastEdge project                     |
 | [fastedge-assets CLI](ASSETS_CLI.md)          | Generate static asset manifests                     |
@@ -82,6 +83,40 @@ imports are resolved at compile time by the SDK.
 | `fastedge::secret` | `getSecretEffectiveAt` | `(name: string, effectiveAt: number): string \| null` |
 | `fastedge::kv`     | `KvStore.open`         | `(name: string): KvStoreInstance`                     |
 | `fastedge::cache`  | `Cache`                | static class — see Cache Methods                      |
+| `fastedge::db/sql` | `SqlDatabase.open`     | `(name: string): SqlDatabase`                         |
+
+### SqlDatabase Methods
+
+Import `SqlDatabase` and `SqlError` from `fastedge::db/sql`. `SqlDatabase.open(name)` opens the
+Database bound to the application under the Binding name `name`. It throws `SqlError` with
+`kind: 'config'` if no Database is bound to `name`. See [DATABASE.md](DATABASE.md) for the full
+reference, types, and error handling.
+
+| Method  | Signature                                                                            | Description                                                |
+| ------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| `query` | `(sql: string, params?: SqlParam[], options?: SqlQueryOptions): Promise<SqlResult<T>>` | Run one statement with positional parameters; auto-commits |
+| `batch` | `(statements: SqlStatement[], options?: SqlQueryOptions): Promise<SqlResult[]>`        | Run several statements in one transaction                  |
+
+```js
+/// <reference types="@gcoredev/fastedge-sdk-js" />
+
+import { SqlDatabase, SqlError } from 'fastedge::db/sql';
+
+async function app(event) {
+  const db = SqlDatabase.open('main');
+  try {
+    const { rows } = await db.query('select id, email from users where id = $1', [42]);
+    return Response.json(rows[0] ?? null);
+  } catch (error) {
+    if (error instanceof SqlError) {
+      return Response.json({ kind: error.kind, code: error.code ?? null }, { status: 500 });
+    }
+    throw error;
+  }
+}
+
+addEventListener('fetch', (event) => event.respondWith(app(event)));
+```
 
 ### KvStoreInstance Methods
 
@@ -203,6 +238,7 @@ Standard Web APIs available globally:
 ## See Also
 
 - [SDK_API.md](SDK_API.md) — Full runtime API reference
+- [DATABASE.md](DATABASE.md) — `fastedge::db/sql` module reference
 - [COMPONENT_IMPORTS.md](COMPONENT_IMPORTS.md) — Importing WebAssembly components
 - [RUNTIME_CONSTRAINTS.md](RUNTIME_CONSTRAINTS.md) — Runtime limitations and alternatives
 - [GitHub Repository](https://github.com/G-Core/FastEdge-sdk-js)

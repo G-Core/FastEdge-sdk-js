@@ -10,6 +10,40 @@
       "required": true,
       "description": "Runtime APIs — environment variables, secrets, KV store, Cache, Web APIs available in WASM"
     },
+    "databases": {
+      "files": [
+        "docs/DATABASE.md"
+      ],
+      "required": false,
+      "description": "Databases (gcore:db) — fastedge::db/sql, Bindings, SqlError and SQLSTATE, Drizzle"
+    },
+    "db-sql-blueprint": {
+      "files": [
+        "examples/db-sql/src/index.ts",
+        "examples/db-sql/src/db.ts",
+        "examples/db-sql/src/schema.ts",
+        "examples/db-sql/src/setup.ts",
+        "examples/db-sql/.fastedge/build-config.js",
+        "examples/db-sql/package.json",
+        "examples/db-sql/tsconfig.json"
+      ],
+      "required": false,
+      "description": "DB SQL example — scaffold blueprint (Drizzle over fastedge::db/sql with the pg-proxy driver, POST /setup creating the table via batch)"
+    },
+    "db-sql-pattern": {
+      "files": [
+        "examples/db-sql/src/index.ts",
+        "examples/db-sql/src/db.ts",
+        "examples/db-sql/src/schema.ts",
+        "examples/db-sql/src/setup.ts",
+        "examples/db-sql/.fastedge/build-config.js",
+        "examples/db-sql/package.json",
+        "examples/db-sql/tsconfig.json",
+        "examples/db-sql/README.md"
+      ],
+      "required": false,
+      "description": "DB SQL example — docs pattern extraction (query a bound Database, SqlError and SQLSTATE handling, batch)"
+    },
     "build-cli": {
       "files": [
         "docs/BUILD_CLI.md"
@@ -206,6 +240,23 @@
       "required": false,
       "description": "Cache Basic example — scaffold blueprint (atomic per-POP key/value store: set/get/exists/delete)"
     },
+    "cache-purge-blueprint": {
+      "files": [
+        "examples/cache-purge/src/index.js",
+        "examples/cache-purge/package.json"
+      ],
+      "required": false,
+      "description": "Cache Purge example — scaffold blueprint (bulk invalidation with Cache.purge and Cache.purgePrefix)"
+    },
+    "cache-purge-pattern": {
+      "files": [
+        "examples/cache-purge/src/index.js",
+        "examples/cache-purge/package.json",
+        "examples/cache-purge/README.md"
+      ],
+      "required": false,
+      "description": "Cache Purge example — docs pattern extraction"
+    },
     "kv-store-basic-blueprint": {
       "files": [
         "examples/kv-store-basic/src/index.js",
@@ -344,6 +395,18 @@
       "reference_file": "plugins/gcore-fastedge/skills/fastedge-docs/reference/sdk-reference-js.md",
       "section": null
     },
+    "databases": {
+      "reference_file": "plugins/gcore-fastedge/skills/fastedge-docs/reference/databases-js.md",
+      "section": null
+    },
+    "db-sql-blueprint": {
+      "reference_file": "plugins/gcore-fastedge/skills/scaffold/reference/http/db-sql-ts.md",
+      "section": null
+    },
+    "db-sql-pattern": {
+      "reference_file": "plugins/gcore-fastedge/skills/fastedge-docs/reference/http/examples-db-sql-js.md",
+      "section": null
+    },
     "build-cli": {
       "reference_file": "plugins/gcore-fastedge/skills/scaffold/reference/build-cli.md",
       "section": null
@@ -449,6 +512,14 @@
 
     "cache-basic-blueprint": {
       "reference_file": "plugins/gcore-fastedge/skills/scaffold/reference/http/cache-basic-ts.md",
+      "section": null
+    },
+    "cache-purge-blueprint": {
+      "reference_file": "plugins/gcore-fastedge/skills/scaffold/reference/http/cache-purge-ts.md",
+      "section": null
+    },
+    "cache-purge-pattern": {
+      "reference_file": "plugins/gcore-fastedge/skills/fastedge-docs/reference/http/examples-cache-purge-js.md",
       "section": null
     },
     "kv-store-basic-blueprint": {
