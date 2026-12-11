@@ -3,11 +3,11 @@
 ## Quick Start
 
 - **Project:** FastEdge JS SDK + CLI toolchain
-- **Package:** `@gcoredev/fastedge-sdk-js` v2.1.0
+- **Package:** `@gcoredev/fastedge-sdk-js` (version in `package.json`)
 - **Purpose:** Compile JS/TS apps into WASM components for Gcore FastEdge edge platform
 - **CLIs:** `fastedge-build` (compiler), `fastedge-init` (scaffolder), `fastedge-assets` (static manifests)
 - **Runtime:** StarlingMonkey (SpiderMonkey → WASM) with custom C++ builtins
-- **WIT World:** `gcore:fastedge/reactor` — imports http, dictionary, secret, key-value; exports http-handler
+- **WIT World:** `gcore:fastedge/reactor` (see `runtime/FastEdge-wit/world.wit`); the guest exports `http-handler`
 - **Build:** esbuild + Wizer + JCO → WASM Component Model
 - **Tests:** Jest (unit in `src/**/__tests__/`, integration in `integration-tests/`)
 - **Node:** >= 22, pnpm >= 10
@@ -21,7 +21,7 @@
 | Document | Lines | Purpose |
 |----------|-------|---------|
 | `architecture/COMPONENTIZE_PIPELINE.md` | ~200 | The 4-stage JS→WASM compilation chain (esbuild → regex precompile → Wizer → JCO), plus the component-imports splice flow and the vendored splicer/component-tools. Read when working on `fastedge-build` or `src/componentize/`. |
-| `architecture/RUNTIME_ARCHITECTURE.md` | ~170 | StarlingMonkey runtime, C++ builtins (env, kv, secret, fs, console), host-api bridge, WIT definitions, build process. Read when working on `runtime/`. |
+| `architecture/RUNTIME_ARCHITECTURE.md` | ~170 | StarlingMonkey runtime, C++ builtins (env, kv, secret, fs, cache, request info, console), host-api bridge, WIT definitions, build process. Read when working on `runtime/`. |
 
 ### Development (read when implementing or testing)
 
@@ -37,10 +37,8 @@
 | Document | Lines | Purpose |
 |----------|-------|---------|
 | `PROJECT_OVERVIEW.md` | ~150 | Lightweight project overview — architecture, key modules, dev setup, common commands. Read when new to the codebase. |
-| `CHANGELOG.md` | ~25+ | Change history. Use grep, don't read linearly as this file grows. |
-| `ENHANCEMENTS.md` | ~50 | Known inconsistencies and planned improvements. Read before refactoring related areas. |
 | `KNOWN_LIMITATIONS.md` | ~90 | Confirmed runtime gaps — standard Web APIs that look available but don't work on FastEdge (e.g. `Response.error()`). Read when a user reports "X is in the types/spec but throws at runtime". |
-| `PATCHES.md` | ~60 | Applied patches on the `gcore/integration` StarlingMonkey branch — upstream PR links, rebase procedure, and retirement steps. Read before touching `runtime/StarlingMonkey`. |
+| `PATCHES.md` | ~60 | Which StarlingMonkey tag is pinned, whether any patches are applied, and the rebase procedure. Read before touching `runtime/StarlingMonkey`. |
 
 ### Plugin Integration (read when modifying manifest or examples)
 
@@ -52,10 +50,10 @@
 
 | Resource | Location | Purpose |
 |----------|----------|---------|
-| TypeScript declarations | `types/` | Authoritative public API surface (env, fs, kv, secret, globals) |
+| TypeScript declarations | `types/` | Authoritative public API surface (env, fs, kv, cache, secret, globals) |
 | GitHub Pages docs | `github-pages/` | Astro-based user-facing documentation site |
-| Pipeline docs | `docs/` | 7 generated docs feeding into fastedge-plugin sync pipeline (operational since 2026-04-09) |
-| Examples | `examples/` | 13 standalone example apps showing real patterns |
+| Pipeline docs | `docs/` | Generated consumer docs; they also feed the fastedge-plugin sync pipeline |
+| Examples | `examples/` | Standalone example apps showing real patterns |
 
 ---
 
@@ -64,7 +62,7 @@
 ### Adding a CLI Feature (flag, option, subcommand)
 1. Read `development/BUILD_SYSTEM.md` (CLI build section)
 2. Read the relevant CLI entry point: `src/cli/fastedge-{build,init,assets}/`
-3. Grep `CHANGELOG.md` for similar past changes
+3. `git log -S'<flag>' -- src/cli` for how similar flags were added
 
 ### Fixing a Componentize Bug
 1. Read `architecture/COMPONENTIZE_PIPELINE.md`
@@ -157,63 +155,12 @@
 
 ---
 
-## Known Issues / Future Work
-
-Items that need attention. Surface these when asked "what's next" or "what needs work".
-
-### Cache API — implemented, awaiting verification
-- **Branch:** `feature/cache-api`
-- **State:** All C++ + JS API surface implemented and building cleanly. `Cache` global + `CacheEntry` Body-like wrapper + in-process `getOrSet` coalescing all in place. All methods Promise-returning for forward-compat with future async WIT.
-- **What's left:** manual testing against a real host, integration tests, example app, PR review.
-- **Read first:** `context/CACHE_API_HANDOFF.md` — full implementation map, design decisions (including the all-async pivot), open questions, and verification steps.
-- **Sibling branch:** `feature/cache-api-async` is exploration-only (preview-3 async ABI investigation) — do not merge.
-
-### `gcore:fastedge/utils` interface — not yet exposed to JS
-- **What:** The WIT bump for the cache work also added a `utils` interface with one function: `set-user-diag(name: string)` — sets a user diagnostic context string associated with the current request, surfaced in call statistics.
-- **State:** The C binding is generated and visible as `gcore_fastedge_utils_set_user_diag(...)` in `runtime/fastedge/host-api/bindings/bindings.h`. The cache-api branch adds a host-api C++ wrapper for it. **No JS-facing surface exists yet.**
-- **What's needed:** Decide where it belongs (a new `fastedge::utils` module, or hung off `fastedge::env` as a sibling to `getEnv`), then add the builtin method and TypeScript declarations. Likely a small follow-up after the cache work ships.
-
-### `moduleResolution: node` deprecation in syntax checker (HIGH PRIORITY)
-- **File:** `src/utils/syntax-checker.ts` (lines 71-80)
-- **Problem:** The `fastedge-build` CLI passes `--moduleResolution node` to `tsc` when validating user TypeScript files. `node` resolves to `node10`, which is deprecated since TS 5.0 and will be **removed in TypeScript 7.0**.
-- **Current workaround:** We detect the user's TypeScript major version and pass `--ignoreDeprecations 5.0` (TS 5.x) or `--ignoreDeprecations 6.0` (TS 6.x). This suppresses the deprecation error but **will break when TS 7 removes `node10` entirely**.
-- **Proper fix needed:** Migrate to a non-deprecated `moduleResolution` value (`bundler` or `nodenext`). This requires careful analysis because:
-  - `bundler` requires explicit file extensions for relative imports — may cause false type errors for users whose code uses extensionless imports
-  - `nodenext` requires `--module nodenext` and enforces strict ESM conventions (`.js` extensions) — more restrictive than current behavior
-  - The syntax checker is user-facing build tooling (not internal config) — changing resolution semantics affects all FastEdge developers
-- **Decision needed:** What module resolution strategy is correct for FastEdge developer code? Consider: what do most users' tsconfigs look like? Should we match esbuild's resolution behavior (which is closest to `bundler`)?
-
-### Deferred package upgrades
-- **semantic-release** 23 → 25: Two major versions, needs CI pipeline testing. Upgrade with `conventional-changelog-eslint` 5 → 6.
-- **TypeScript** 5.8 → 6.0: High risk, wait for ecosystem (`typescript-eslint`, tooling) to stabilize. Run `npx @andrewbranch/ts5to6` migration tool when ready.
-
-### Doc verification backlog (build a test example, then add to `docs/`)
-
-These are runtime/Web-API behaviors that have been *requested* in patterns docs but cannot yet be verified against an existing example or runtime test. Build a minimal example app proving each works on FastEdge before adding it to a `docs/` file. If a behavior is **not** supported, capture that here too — negative findings are also documentation.
-
-- **`fetch(url, { redirect: "manual" })`** — Standard Web Fetch option, returns the upstream redirect response without following it. Used by patterns where the app needs to inspect or rewrite the `Location` header. Runtime test harness includes WPT `redirect-mode.any.js` but that does not confirm FastEdge's outbound `fetch` honors the option in production. Build: a handler that issues a `fetch()` to a known 302 endpoint with `redirect: "manual"` and asserts the response is the 302 itself, not the followed target. If it works, the `docs/PROXY_PATTERNS.md` operational notes can call out manual redirect handling.
-
-When adding either to docs, also update the manifest source description so reviewers know the content is now grounded in an example.
-
----
-
 ## Search Tips
 
-- **Don't** read `CHANGELOG.md` linearly — grep for keywords
+- History is `git log` (`git log -S<text>`, `git log --grep`), not a file
 - **Grep patterns:**
   - `grep -r "componentize" src/` — find pipeline references
   - `grep -r "INIT_ONLY" runtime/` — find initialization-only APIs
   - `grep -r "add_builtin" runtime/` — find registered builtins
   - `grep -r "external:" esbuild/` — find externalized packages
 - **File discovery:** `find src/ -name "*.test.ts"` to locate tests
-
-## Documentation Size Reference
-
-| Category | Documents | Total Lines |
-|----------|-----------|-------------|
-| Architecture | 2 docs | ~330 |
-| Development | 2 docs | ~200 |
-| Reference | 4 docs | ~325 |
-| **Total** | **8 docs** | **~850** |
-
-All documents are designed for single-sitting reads. No doc exceeds 170 lines.

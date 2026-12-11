@@ -1,7 +1,7 @@
 # StarlingMonkey Patches
 
 The `runtime/StarlingMonkey` submodule is pinned to the vanilla upstream tag
-**`starlingmonkey-v0.4.0`** (`d7283bb`, 2026-10-26). **No patches are applied.**
+**`starlingmonkey-v0.4.0`** (`d7283bb`). **No patches are applied.**
 
 All four patches previously carried on `godronus/gcore/integration` (on top of `0.3.0`) are
 upstream as of v0.4.0 (verified: every line they added is present in the tag):
@@ -72,4 +72,4 @@ Also delete any prod-invocation test guard that was added for the patch:
 
 None. The Response.clone guard (`handlers/response-clone.ts`, `checks/response-clone.ts`,
 `handlers/multi-chunk-source.ts`) is kept as a permanent regression test now that #312 is
-upstream (validated on the preprod edge with v0.4.0, 2026-10-27); it is no longer a patch guard.
+upstream (validated on a preprod edge with v0.4.0); it is no longer a patch guard.

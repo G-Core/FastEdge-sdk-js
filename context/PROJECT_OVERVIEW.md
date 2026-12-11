@@ -4,7 +4,7 @@
 
 The FastEdge JS SDK (`@gcoredev/fastedge-sdk-js`) enables developers to build JavaScript/TypeScript applications that compile to WebAssembly components for deployment on Gcore's FastEdge edge platform. It provides three CLI tools for the development lifecycle and a custom JavaScript runtime built on SpiderMonkey.
 
-**npm package:** `@gcoredev/fastedge-sdk-js` v2.1.0
+**npm package:** `@gcoredev/fastedge-sdk-js`
 **Repository:** `G-Core/FastEdge-sdk-js`
 **License:** Apache-2.0
 
@@ -56,7 +56,7 @@ See `context/architecture/RUNTIME_ARCHITECTURE.md` for full details.
 | `runtime/FastEdge-wit/` | WIT world definition (`gcore:fastedge`) |
 | `types/` | TypeScript declarations (authoritative public API surface) |
 | `github-pages/` | Astro documentation site (GitHub Pages) |
-| `examples/` | Standalone example apps (13 examples: 6 getting-started + 7 full) |
+| `examples/` | Standalone example apps, indexed in `examples/README.md` |
 | `config/` | Jest + ESLint configurations |
 | `esbuild/` | esbuild build scripts |
 | `compiler/` | Docker compiler for CI/CD |

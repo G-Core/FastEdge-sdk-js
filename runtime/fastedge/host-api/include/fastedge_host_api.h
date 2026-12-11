@@ -121,7 +121,7 @@ KvStoreResult<bool> kv_store_bf_exists(int32_t store_handle, std::string_view ke
 //
 // NOTE: CacheResult / CacheOption / CacheError parallel the KvStore* templates
 // above. They are scheduled to be unified into HostResult / HostOption /
-// HostError in a follow-up cleanup — see context/CACHE_API_HANDOFF.md.
+// HostError in a follow-up cleanup.
 
 enum class CacheErrorTag : uint8_t {
     ACCESS_DENIED = 0,
