@@ -190,9 +190,9 @@ cp wit-bindgen-0.52.0-x86_64-linux/wit-bindgen ~/.cargo/bin/wit-bindgen
 
 After installing, `pnpm run generate:wit-world` (and the underlying `pnpm run wit:bindings`) will produce 0.52.0-stamped bindings.
 
-### History: 0.30.0 pin, and the 0.37.0 regression
+### Version constraints
 
-Until 2026-10-27 the bindings were pinned to 0.30.0 because of the 0.37.0 regression below. 0.52.0
+The bindings were once pinned to 0.30.0 because of the 0.37.0 regression below. 0.52.0
 generates these offsets from `sizeof(void*)` (e.g. `ptr + sizeof(void*)` = `ptr + 4` on wasm32),
 matching 0.30.0's layout. 0.30.0 also predates the WIT `float32`/`float64` -> `f32`/`f64` rename and
 still treats `float64` as a keyword (it rejected `gcore:db/sql`'s `float64` case unless escaped as

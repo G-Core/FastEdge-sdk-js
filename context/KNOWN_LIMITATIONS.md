@@ -5,8 +5,7 @@ Confirmed gaps in the StarlingMonkey runtime as it ships in this SDK. These are
 APIs, types that nearly exist) but do **not** on FastEdge today.
 
 Use this file when a user reports "X is in the types / spec but throws at runtime"
-or asks "does FastEdge support X?". For *planned* work and unverified items, see
-`ENHANCEMENTS.md` and the "Known Issues / Future Work" section of `CONTEXT_INDEX.md`.
+or asks "does FastEdge support X?".
 
 > StarlingMonkey is a git submodule: `runtime/StarlingMonkey` →
 > `github.com/bytecodealliance/StarlingMonkey`. The pinned revision determines
@@ -16,7 +15,7 @@ or asks "does FastEdge support X?". For *planned* work and unverified items, see
 
 ## `Response.error()` — not implemented
 
-**Status:** Not supported. Also commented out in the same `types/globals.d.ts`
+Not supported. Also commented out in the same `types/globals.d.ts`
 block (`error(): Response;  // static`).
 
 **Symptom:** `Response.error()` (the static factory returning a network-error
