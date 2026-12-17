@@ -42,6 +42,14 @@ const fastedgePackagePlugin: Plugin = {
             `,
           };
         }
+        case 'db/sql': {
+          return {
+            contents: `
+            export const SqlDatabase = globalThis.SqlDatabase;
+            export const SqlError = globalThis.SqlError;
+            `,
+          };
+        }
         default: {
           return { contents: '' };
         }

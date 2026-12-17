@@ -644,6 +644,12 @@ addEventListener("fetch", event => event.respondWith(app(event)));
 
 ---
 
+## Databases
+
+The `fastedge::db/sql` module gives an application access to a Database bound to it. The full reference for the module, including its types, error handling, and examples, is in [DATABASE.md](DATABASE.md).
+
+---
+
 ## Fetch Event
 
 Every FastEdge application handles incoming requests by registering a listener for the `"fetch"` event.
@@ -1527,4 +1533,5 @@ For implementation guidance on what to use instead — particularly for crypto-h
 - [INIT_CLI.md](INIT_CLI.md) — `fastedge-init` CLI reference
 - [STATIC_SITES.md](STATIC_SITES.md) — Serving static assets from WASM
 - [ASSETS_CLI.md](ASSETS_CLI.md) — `fastedge-assets` CLI reference
+- [DATABASE.md](DATABASE.md) — `fastedge::db/sql` module reference
 - [RUNTIME_CONSTRAINTS.md](RUNTIME_CONSTRAINTS.md) — Runtime constraints and alternatives for unavailable APIs

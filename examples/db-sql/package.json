@@ -1,0 +1,13 @@
+{
+  "name": "fastedge-example-db-sql",
+  "version": "1.0.0",
+  "description": "FastEdge JS example: query a bound Database with Drizzle over fastedge::db/sql",
+  "type": "module",
+  "scripts": {
+    "build": "fastedge-build -c"
+  },
+  "dependencies": {
+    "@gcoredev/fastedge-sdk-js": "^2.8.0-beta.1",
+    "drizzle-orm": "~0.44.7"
+  }
+}
