@@ -49,8 +49,8 @@ importers:
         version: 6.5.4
     devDependencies:
       '@gcoredev/fastedge-test':
-        specifier: ^0.4.2
-        version: 0.4.2(@types/react@19.3.0)
+        specifier: ^0.4.3
+        version: 0.4.3(@types/react@19.3.0)
       '@gmrchk/cli-testing-library':
         specifier: ^0.1.2
         version: 0.1.2
@@ -1222,8 +1222,8 @@ packages:
   '@expressive-code/plugin-text-markers@0.44.3':
     resolution: {integrity: sha512-4Ae2xRSDV5kdWPsi40xWbOtoihbzM0zLVjQKkDAnD5KzFXl+6/kd+VhuWOlTRVaJ5cqGk++vCbAaf0MR1XbZlw==}
 
-  '@gcoredev/fastedge-test@0.4.2':
-    resolution: {integrity: sha512-Hxptv/J3T940uhJXSn/hHPqf1itRmHhyk66daLH0fPKBNTeuvhrT81qJW5wximy3gSdpOslwxjX7yv71VSUB9A==}
+  '@gcoredev/fastedge-test@0.4.3':
+    resolution: {integrity: sha512-8yfdH1PGkgGjDFNFZU9TQKh62SN+Nr/kC7gEFPQeJzT79QUtjGmFfnVkZJpT0pSMzXw1FhypcDng8PYSSrEDpg==}
     engines: {node: '>=22.13'}
     hasBin: true
     peerDependencies:
@@ -7178,7 +7178,7 @@ snapshots:
     dependencies:
       '@expressive-code/core': 0.44.3
 
-  '@gcoredev/fastedge-test@0.4.2(@types/react@19.3.0)':
+  '@gcoredev/fastedge-test@0.4.3(@types/react@19.3.0)':
     dependencies:
       '@types/ws': 8.18.2
       express: 4.22.3
