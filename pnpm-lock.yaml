@@ -49,8 +49,8 @@ importers:
         version: 6.5.4
     devDependencies:
       '@gcoredev/fastedge-test':
-        specifier: ^0.2.8
-        version: 0.2.8(@types/react@19.3.0)
+        specifier: ^0.4.2
+        version: 0.4.2(@types/react@19.3.0)
       '@gmrchk/cli-testing-library':
         specifier: ^0.1.2
         version: 0.1.2
@@ -1222,10 +1222,15 @@ packages:
   '@expressive-code/plugin-text-markers@0.44.3':
     resolution: {integrity: sha512-4Ae2xRSDV5kdWPsi40xWbOtoihbzM0zLVjQKkDAnD5KzFXl+6/kd+VhuWOlTRVaJ5cqGk++vCbAaf0MR1XbZlw==}
 
-  '@gcoredev/fastedge-test@0.2.8':
-    resolution: {integrity: sha512-dqa9oP2A0aZV4/J/MZhKA7jqSRdkbLzmjvRwxXYrqDIDWMNtXNsDkY2avPhEMAB1HhszPm2tYJn9g6YDebT/IQ==}
-    engines: {node: '>=22.12'}
+  '@gcoredev/fastedge-test@0.4.2':
+    resolution: {integrity: sha512-Hxptv/J3T940uhJXSn/hHPqf1itRmHhyk66daLH0fPKBNTeuvhrT81qJW5wximy3gSdpOslwxjX7yv71VSUB9A==}
+    engines: {node: '>=22.13'}
     hasBin: true
+    peerDependencies:
+      vitest: '>=3'
+    peerDependenciesMeta:
+      vitest:
+        optional: true
 
   '@gmrchk/cli-testing-library@0.1.2':
     resolution: {integrity: sha512-/oALX+4Zti+92hJaR7trZlDPzI2EekIHEYoDXH3oGTdCdgq5lDT3vHAMDzTjbIfUA0X/XC8sVA2tbtSoUPB5xw==}
@@ -7173,7 +7178,7 @@ snapshots:
     dependencies:
       '@expressive-code/core': 0.44.3
 
-  '@gcoredev/fastedge-test@0.2.8(@types/react@19.3.0)':
+  '@gcoredev/fastedge-test@0.4.2(@types/react@19.3.0)':
     dependencies:
       '@types/ws': 8.18.2
       express: 4.22.3
@@ -8237,7 +8242,7 @@ snapshots:
 
   '@types/sax@1.2.7':
     dependencies:
-      '@types/node': 24.19.2
+      '@types/node': 25.9.9
 
   '@types/stack-utils@2.0.3': {}
 
