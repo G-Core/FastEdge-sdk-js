@@ -63,7 +63,7 @@
     "wit:bindings": "./runtime/fastedge/scripts/create-wit-bindings.sh"
   },
   "devDependencies": {
-    "@gcoredev/fastedge-test": "^0.2.8",
+    "@gcoredev/fastedge-test": "^0.4.2",
     "@gmrchk/cli-testing-library": "^0.1.2",
     "@jest/globals": "^30.5.2",
     "@jest/transform": "^30.5.2",
