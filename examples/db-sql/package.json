@@ -7,7 +7,7 @@
     "build": "fastedge-build -c"
   },
   "dependencies": {
-    "@gcoredev/fastedge-sdk-js": "^2.8.0-beta.1",
+    "@gcoredev/fastedge-sdk-js": "^2.8.0",
     "drizzle-orm": "~0.44.7"
   }
 }
