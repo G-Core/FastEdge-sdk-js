@@ -27,7 +27,7 @@ function decodeChunks(chunks: Uint8Array[]): string {
 }
 
 export async function handler(req: Request): Promise<Response> {
-  const fetchUrl = getEnv('TEST_FETCH_URL') || 'https://auth.gcore.com/login/assets/config.json';
+  const fetchUrl = getEnv('TEST_FETCH_URL') || 'https://portal.gcore.com/assets/config.json';
 
   // Test 1: constructed response — text() on both branches (basic correctness + metadata)
   const constructed = new Response('clone-body', { status: 201, headers: { 'x-test': 'value' } });

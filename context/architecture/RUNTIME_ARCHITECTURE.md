@@ -58,6 +58,18 @@ Provides the `KvStore` class:
 
 Overrides the default `console` implementation to route logging through the FastEdge host API.
 
+### db-sql.cpp — SQL database
+
+**File:** `runtime/fastedge/builtins/db-sql.cpp` (shared helpers in `db-common.h`)
+**CMake name:** `fastedge::db_sql`
+
+Provides `SqlDatabase` and `SqlError` as the `fastedge::db/sql` module (declarations in `types/fastedge-db-sql.d.ts`, resolved at build time in `src/componentize/es-bundle.ts`). A Database is the one bound to the app under a Binding name; the host resolves the name, so the app never holds connection details.
+
+- **`SqlDatabase.open(name)`** is synchronous and throws `SqlError` (`kind: 'config'`) if nothing is bound to `name`. It returns an object that holds the host handle in a reserved slot; `query` and `batch` reject a receiver without one.
+- **`query` and `batch` are asynchronous.** Each starts the host call, returns a Promise, and queues an `AsyncTask` (`SqlTask`) that settles the Promise when the host future's pollable is ready. Calls therefore run concurrently with each other and with `fetch`. `batch` runs its statements in one transaction.
+- **Argument errors reject the Promise** instead of throwing synchronously. Database errors arrive as `SqlError` with `kind` and, for PostgreSQL, the SQLSTATE in `code`; `SqlError` instances come only from the host (`new SqlError()` throws).
+- **Values:** parameters map `null`/`undefined`, booleans, numbers, BigInt (rejected outside int64), `Uint8Array` (bytea), `Date` (ISO text) and objects (JSON text) to WIT values; `json`/`jsonb` columns come back already parsed, and object-mode rows define every column as an own property, so a column named `__proto__` survives.
+
 ### embedding/ — Component-import hooks (vendored)
 
 **File:** `runtime/fastedge/builtins/embedding/embedding.cpp`
@@ -91,10 +103,21 @@ world reactor {
     import dictionary;
     import secret;
     import key-value;
+    import utils;
+    import cache-sync;
+    import gcore:db/sql-sync@0.1.0;
 
     export http-handler;
 }
+
+/// `reactor` plus the asynchronous `gcore:db/sql` (needs `wasi:io`).
+world reactor-async {
+    include reactor;
+    import gcore:db/sql@0.1.0;
+}
 ```
+
+The runtime is built against `reactor-async` (`runtime/fastedge/host-api/wit/main.wit`). `merge-wit-bindings.js` accepts only `wasi:io@0.2.3`, because the async database interface uses `wasi:io/poll@0.2.3` and must match StarlingMonkey's own `wasi:io`.
 
 ### Imports (host provides to WASM)
 
@@ -105,6 +128,10 @@ world reactor {
 | `dictionary` | `dictionary.wit` | Environment variable dictionary |
 | `secret` | `secret.wit` | Secret retrieval |
 | `key-value` | `key-value.wit` | KV store operations |
+| `utils` | `utils.wit` | Per-request diagnostic context |
+| `cache-sync` | `cache-sync.wit` | POP-local cache |
+| `gcore:db/sql` | `deps/db/sql.wit` | Database queries over a bound Database (async) |
+| `gcore:db/sql-sync` | `deps/db/sql-sync.wit` | The same operations, synchronous |
 
 ### Exports (WASM provides to host)
 
