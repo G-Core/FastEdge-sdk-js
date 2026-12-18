@@ -65,8 +65,10 @@ jobs:
       - name: Decipher test environment from branch
         id: env-check
         shell: bash
+        env:
+          REF: ${{ github.ref }}
         run: |
-          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
+          if [ "$REF" == "refs/heads/main" ]; then
             echo "Run against production environment"
             echo "is_prod=true" >> $GITHUB_OUTPUT
           else
