@@ -6,6 +6,9 @@ on:
       VAULT_TOKEN:
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   live-test-invocation:
     runs-on: [self-hosted, ubuntu-22-04, regular]
