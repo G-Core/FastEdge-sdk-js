@@ -1,0 +1,13 @@
+name: Runner label test
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  label-test:
+    runs-on: [self-hosted, ubuntu-22-04, regular]
+    timeout-minutes: 5
+    steps:
+      - run: echo "runner label test"
