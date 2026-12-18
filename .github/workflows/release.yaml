@@ -70,4 +70,6 @@ jobs:
           # NPM_TOKEN is not set as we are using NPM's Trusted Publishing with OIDC
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
           CI: true # Used to bypass husky hooks
-        run: pnpm dlx semantic-release@25 ${{ steps.dry_run.outputs.dry_run }}
+          DRY_RUN_FLAG: ${{ steps.dry_run.outputs.dry_run }}
+        # The locked copy from pnpm-lock.yaml, never one fetched at release time.
+        run: pnpm exec semantic-release $DRY_RUN_FLAG
