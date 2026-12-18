@@ -18,7 +18,7 @@ StarlingMonkey is an upstream open-source project. FastEdge extends it with cust
 
 ## Custom Builtins (C++)
 
-FastEdge adds three builtin modules on top of StarlingMonkey, registered via CMake's `add_builtin()`:
+FastEdge adds these builtin modules on top of StarlingMonkey, registered via CMake's `add_builtin()` in `runtime/fastedge/CMakeLists.txt`: `fastedge`, `kv_store`, `cache`, `request_info`, `console_override`, and the vendored `embedding`.
 
 ### fastedge.cpp — FastEdge Global Object
 
@@ -50,6 +50,27 @@ Provides the `KvStore` class:
 | `.zrangeByScore(key, min, max)` | Sorted set range query |
 | `.zscan(key, cursor)` | Sorted set scan |
 | `.bfExists(key, item)` | Bloom filter membership test |
+
+### cache.cpp — POP-local Cache
+
+**File:** `runtime/fastedge/builtins/cache.cpp`
+**CMake name:** `fastedge::cache`
+
+Provides the `Cache` class (`fastedge::cache`, declarations in `types/fastedge-cache.d.ts`): a byte cache scoped to one point of presence, strongly consistent there, with fast reads and writes and atomic `incr`/`decr`. It sits beside `KvStore`, which is globally replicated and eventually consistent. Design points that are not obvious from the code:
+
+- **Every method returns a Promise**, including `get`, `exists` and `incr`. The host calls are synchronous today (`cache-sync` in the WIT); keeping the surface async means moving to async host calls later changes nothing for user code. Argument validation errors are thrown synchronously.
+- **Pure C++**, no embedded JS, like the other builtins. SpiderMonkey on WASM has no top-tier JIT, so builtin code on the request path is better native.
+- **`get` returns a `CacheEntry`**, a Body-like wrapper (`text()`, `json()`, `arrayBuffer()`), unlike `KvStore.get`, which returns raw bytes.
+- **`WriteOptions`**: `ttl` (seconds), `ttlMs` and `expiresAt` (Unix seconds) are mutually exclusive; setting more than one, or a non-finite or non-positive value, throws `TypeError`. No options means no expiry.
+- **`getOrSet` coalesces in-process only**: concurrent callers for one key in the same WASM instance share one populator run. Other instances and other POPs race independently. The populator returns the value; the TTL comes from the call's options.
+- **Values**: a `Response` is accepted as a value but only its body bytes are stored. `incr` returns a JS `Number`, so counts above 2^53 − 1 are not exact.
+
+### request-info.cpp — `event.client`
+
+**File:** `runtime/fastedge/builtins/request-info.cpp`
+**CMake name:** `fastedge::request_info`
+
+Adds the lazy `event.client` namespace to the fetch event: `address`, `tlsJA3MD5`, `protocol` as data properties, and `geo`, built on first access.
 
 ### console-override.cpp — Console Override
 
