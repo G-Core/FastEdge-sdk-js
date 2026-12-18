@@ -1,0 +1,13 @@
+# Keeps the commit-SHA pins of GitHub Actions current: bumps arrive as one weekly pull request.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/*
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - "*"
