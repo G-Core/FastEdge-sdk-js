@@ -7,6 +7,10 @@ updates:
       - /.github/*
     schedule:
       interval: weekly
+    # Propose a release only once it is 7 days old, so a hijacked release is usually pulled before
+    # it reaches a pull request here. Security updates are not delayed.
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns:
