@@ -61,7 +61,7 @@ Provides the `Cache` class (`fastedge::cache`, declarations in `types/fastedge-c
 - **Every method returns a Promise**, including `get`, `exists` and `incr`. The host calls are synchronous today (`cache-sync` in the WIT); keeping the surface async means moving to async host calls later changes nothing for user code. Argument validation errors are thrown synchronously.
 - **Pure C++**, no embedded JS, like the other builtins. SpiderMonkey on WASM has no top-tier JIT, so builtin code on the request path is better native.
 - **`get` returns a `CacheEntry`**, a Body-like wrapper (`text()`, `json()`, `arrayBuffer()`), unlike `KvStore.get`, which returns raw bytes.
-- **`WriteOptions`**: `ttl` (seconds), `ttlMs` and `expiresAt` (Unix seconds) are mutually exclusive; setting more than one, or a non-finite or non-positive value, throws `TypeError`. No options means no expiry.
+- **`WriteOptions`**: `ttl` (seconds), `ttlMs` (milliseconds) and `expiresAt` (Unix seconds) are mutually exclusive. Multiple fields, a non-object options value (except `null`/`undefined`), or a resulting TTL that is non-finite, non-positive or not below `Number.MAX_SAFE_INTEGER` ms cause a synchronous `Error`. For `set`/`getOrSet`, omitted, null or empty options mean no expiry; `expire` requires an expiry field.
 - **`getOrSet` coalesces in-process only**: concurrent callers for one key in the same WASM instance share one populator run. Other instances and other POPs race independently. The populator returns the value; the TTL comes from the call's options.
 - **Values**: a `Response` is accepted as a value but only its body bytes are stored. `incr` returns a JS `Number`, so counts above 2^53 − 1 are not exact.
 
