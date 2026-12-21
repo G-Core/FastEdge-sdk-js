@@ -1,6 +1,6 @@
 {
   "name": "@gcoredev/fastedge-sdk-js",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "engines": {
     "node": ">=22",
     "pnpm": ">=10"
@@ -63,7 +63,7 @@
     "wit:bindings": "./runtime/fastedge/scripts/create-wit-bindings.sh"
   },
   "devDependencies": {
-    "@gcoredev/fastedge-test": "^0.2.8",
+    "@gcoredev/fastedge-test": "^0.4.3",
     "@gmrchk/cli-testing-library": "^0.1.2",
     "@jest/globals": "^30.5.2",
     "@jest/transform": "^30.5.2",

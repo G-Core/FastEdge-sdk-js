@@ -9,6 +9,7 @@
 - [Authentication Patterns](docs/AUTH_PATTERNS.md)
 - [fastedge-build CLI](docs/BUILD_CLI.md)
 - [Component Imports](docs/COMPONENT_IMPORTS.md)
+- [Databases](docs/DATABASE.md)
 - [Hono Patterns on FastEdge](docs/HONO_PATTERNS.md)
 - [fastedge-init CLI](docs/INIT_CLI.md)
 - [Proxy and Response Transform Patterns](docs/PROXY_PATTERNS.md)

@@ -31,7 +31,7 @@ Changes to these surfaces require updated `docs/`, updated tests, and a semver-a
 
 These files are generated from source code by `./fastedge-plugin-source/generate-docs.sh` and **must not be edited by hand** — manual changes will be silently overwritten on the next generation run:
 
-- `docs/BUILD_CLI.md`, `docs/INIT_CLI.md`, `docs/ASSETS_CLI.md`, `docs/STATIC_SITES.md`, `docs/SDK_API.md`, `docs/COMPONENT_IMPORTS.md`
+- `docs/BUILD_CLI.md`, `docs/INIT_CLI.md`, `docs/ASSETS_CLI.md`, `docs/STATIC_SITES.md`, `docs/SDK_API.md`, `docs/DATABASE.md`, `docs/COMPONENT_IMPORTS.md`
 - `docs/quickstart.md`, `docs/INDEX.md`
 
 ### Hand-curated docs (exception)
@@ -87,6 +87,8 @@ These files contain knowledge and best practices with no single code-source equi
 | `types/fastedge-secret.d.ts` | `docs/SDK_API.md` |
 | `types/fastedge-kv.d.ts` | `docs/SDK_API.md` |
 | `types/globals.d.ts` | `docs/SDK_API.md` |
+| `types/fastedge-db-sql.d.ts` | `docs/DATABASE.md` |
+| `examples/db-sql/` | `docs/DATABASE.md` |
 | `package.json` (exports, bin) | `docs/INDEX.md` |
 | `types/`, `src/cli/`, `README.md` (quickstart examples) | `docs/quickstart.md` |
 | hand-curated — JWT/HMAC auth patterns, `crypto.subtle` usage guidance | `docs/AUTH_PATTERNS.md` |
