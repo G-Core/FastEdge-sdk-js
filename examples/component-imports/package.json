@@ -12,6 +12,6 @@
     "@gcoredev/fastedge-sdk-js": "^2.7.0"
   },
   "devDependencies": {
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   }
 }

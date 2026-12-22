@@ -19,10 +19,10 @@
     "@gcoredev/fastedge-sdk-js": "^2.7.0",
     "@hono/mcp": "^0.2.5",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "hono": "^4.13.18",
+    "hono": "^5.0.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   }
 }
