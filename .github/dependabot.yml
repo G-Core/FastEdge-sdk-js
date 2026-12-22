@@ -37,3 +37,11 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
+    # Majors held back until the code is updated for them: TypeScript 6 deprecates `baseUrl`
+    # (tsconfig.typecheck.json, TS5101) and typescript-eslint does not support TypeScript 7;
+    # eslint-plugin-unicorn 81 adds lint rules the code does not yet follow.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: eslint-plugin-unicorn
+        update-types: ["version-update:semver-major"]
