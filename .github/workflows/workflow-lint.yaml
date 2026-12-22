@@ -42,8 +42,9 @@ jobs:
       # self-hosted runner or name the old Vault.
       - name: No old Vault, no self-hosted runner
         run: |
-          if grep -rnE 'puppet-vault|runs-on:.*self-hosted' .github --include='*.yml' --include='*.yaml' \
-               --exclude=workflow-lint.yaml; then
+          # Any non-comment line, so a block-list runs-on (- self-hosted) is caught too.
+          if grep -rnE 'puppet-vault|self-hosted' .github --include='*.yml' --include='*.yaml' \
+               --exclude=workflow-lint.yaml | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#'; then
             echo "::error::a workflow names the old Vault or a self-hosted runner (see above)"
             exit 1
           fi
