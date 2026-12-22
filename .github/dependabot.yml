@@ -22,13 +22,17 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
-    # Minor and patch releases in one pull request a week; a major release gets its own.
+    # One pull request a week for minor and patch releases, one for all majors (a major may need
+    # code changes before it can merge).
     # Security fixes come as one pull request per run, not one per package.
     groups:
       npm-minor-and-patch:
         update-types:
           - minor
           - patch
+      npm-major:
+        update-types:
+          - major
       npm-security:
         applies-to: security-updates
         patterns:
