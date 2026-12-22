@@ -50,8 +50,6 @@ jobs:
   build_fastedge_artifacts:
     needs: [code_validation, unit_tests]
     uses: ./.github/workflows/build-libs.yaml
-    secrets:
-      VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
 
   cross_platform_tests:
     needs: [build_fastedge_artifacts]
@@ -60,8 +58,8 @@ jobs:
   test_prod_invocation:
     needs: [build_fastedge_artifacts]
     uses: ./.github/workflows/prod-invocation.yaml
-    secrets:
-      VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
+    # A called workflow sees its environment's secrets only when the caller passes `inherit`.
+    secrets: inherit
 
   npm_release:
     needs: [cross_platform_tests, test_prod_invocation]

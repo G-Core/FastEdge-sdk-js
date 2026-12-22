@@ -27,7 +27,7 @@ docker build -t fastedge-sdk-js-compiler -f ./compiler/Dockerfile .
 
 ### Creating a Build Image (from the rootdir):
 
-This uses the compiler image from above `harbor.p.gc.onl/fastedge/clang-monkey-compiler:0.0.3`
+This uses the compiler image pinned in the root `Dockerfile`
 
 and loads the codebase ready for compiling.
 
