@@ -1,4 +1,4 @@
-# Keeps the commit-SHA pins of GitHub Actions current: bumps arrive as one weekly pull request.
+# Keeps the commit-SHA pins of GitHub Actions and the npm dependencies current.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -13,5 +13,27 @@ updates:
       default-days: 7
     groups:
       actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    # One pull request a week for minor and patch releases, one for all majors (a major may need
+    # code changes before it can merge).
+    # Security fixes come as one pull request per run, not one per package.
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+      npm-major:
+        update-types:
+          - major
+      npm-security:
+        applies-to: security-updates
         patterns:
           - "*"

@@ -2,20 +2,22 @@ name: Build and run application
 
 on:
   workflow_call:
-    secrets:
-      VAULT_TOKEN:
-        required: true
 
 permissions:
   contents: read
 
 jobs:
   live-test-invocation:
-    runs-on: [self-hosted, ubuntu-22-04, regular]
+    runs-on: ubuntu-latest
+    # main tests against production, every other release branch against preprod. Each
+    # environment holds only its own API_KEY and API_URL and allows only those branches.
+    environment: ${{ github.ref == 'refs/heads/main' && 'prod' || 'preprod' }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Setup Node Environment
         uses: ./.github/setup-node
@@ -50,49 +52,12 @@ jobs:
             const script = await import('${{ github.workspace }}/.github/scripts/prod-invocation/create-test-app.js')
             await script.default({github, context, core})
 
-      - name: Import Secrets
-        uses: hashicorp/vault-action@4c06c5ccf5c0761b6029f56cfb1dcf5565918a3b # v3.4.0
-        id: secrets
-        with:
-          url: https://puppet-vault.gc.onl
-          token: ${{ secrets.VAULT_TOKEN }}
-          secrets: |
-            secret/project_fastedge/team_account/prod token | PROD_GCORE_API_TOKEN ;
-            secret/project_fastedge/team_account/prod hostname | PROD_GCORE_API_HOSTNAME ;
-            secret/project_fastedge/team_account/preprod token | PREPROD_GCORE_API_TOKEN ;
-            secret/project_fastedge/team_account/preprod hostname | PREPROD_GCORE_API_HOSTNAME ;
-
-      - name: Decipher test environment from branch
-        id: env-check
-        shell: bash
-        env:
-          REF: ${{ github.ref }}
-        run: |
-          if [ "$REF" == "refs/heads/main" ]; then
-            echo "Run against production environment"
-            echo "is_prod=true" >> $GITHUB_OUTPUT
-          else
-            echo "Run in preprod environment"
-            echo "is_prod=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Debug env-check
-        shell: bash
-        run: |
-          echo "is_prod ${{ steps.env-check.outputs.is_prod }}"
-
       - name: Create test secret
         id: create-test-secret
         uses: gcore-github-actions/fastedge/secrets@e6ad41caf13cd047759bde336d4410ecc162f4aa # v1.1.0
         with:
-          api_key:
-            ${{ steps.env-check.outputs.is_prod == 'true' &&
-            steps.secrets.outputs.PROD_GCORE_API_TOKEN ||
-            steps.secrets.outputs.PREPROD_GCORE_API_TOKEN }}
-          api_url:
-            ${{ steps.env-check.outputs.is_prod == 'true' &&
-            steps.secrets.outputs.PROD_GCORE_API_HOSTNAME ||
-            steps.secrets.outputs.PREPROD_GCORE_API_HOSTNAME }}
+          api_key: ${{ secrets.API_KEY }}
+          api_url: ${{ secrets.API_URL }}
           secret_name: 'fastedge-sdk-js-test-secret'
           secret_value: 'hello-from-fastedge-secret'
 
@@ -100,14 +65,8 @@ jobs:
         id: deploy-app
         uses: gcore-github-actions/fastedge/deploy-app@e6ad41caf13cd047759bde336d4410ecc162f4aa # v1.1.0
         with:
-          api_key:
-            ${{ steps.env-check.outputs.is_prod == 'true' &&
-            steps.secrets.outputs.PROD_GCORE_API_TOKEN ||
-            steps.secrets.outputs.PREPROD_GCORE_API_TOKEN }}
-          api_url:
-            ${{ steps.env-check.outputs.is_prod == 'true' &&
-            steps.secrets.outputs.PROD_GCORE_API_HOSTNAME ||
-            steps.secrets.outputs.PREPROD_GCORE_API_HOSTNAME }}
+          api_key: ${{ secrets.API_KEY }}
+          api_url: ${{ secrets.API_URL }}
           wasm_file: integration-tests/test-application/dist/test-app.wasm
           app_name: 'fastedge-sdk-js-test-app'
           comment: 'Deployed by prod-invocation workflow'

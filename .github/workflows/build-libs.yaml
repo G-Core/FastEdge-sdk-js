@@ -2,22 +2,20 @@ name: Build /libs directory
 
 on:
   workflow_call:
-    secrets:
-      VAULT_TOKEN:
-        required: true
 
-# Vault and Harbor authenticate with their own secrets rather than the
-# GITHUB_TOKEN, and the artifact upload targets this same run, so read-only
-# access to the repository is sufficient.
+# The compiler image is public and the artifact upload targets this same run,
+# so read-only access to the repository is sufficient.
 permissions:
   contents: read
 
 jobs:
   build_fastedge_libs:
-    runs-on: [self-hosted, ubuntu-22-04, regular]
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Setup Node Environment
         uses: ./.github/setup-node
@@ -40,32 +38,13 @@ jobs:
             types/
           key: ${{ runner.os }}-libs-artifact-${{ github.sha }}
 
-      - name: Import Secrets
-        uses: hashicorp/vault-action@4c06c5ccf5c0761b6029f56cfb1dcf5565918a3b # v3.4.0
-        if: steps.restore-build-cache.outputs.cache-hit != 'true'
-        id: secrets
-        with:
-          url: https://puppet-vault.gc.onl
-          token: ${{ secrets.VAULT_TOKEN }}
-          secrets: |
-            secret/project_fastedge/harbor-robot-account password | HARBOR_PASSWORD ;
-            secret/project_fastedge/harbor-robot-account username | HARBOR_LOGIN ;
-
-      - name: Login to Harbor
-        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
-        if: steps.restore-build-cache.outputs.cache-hit != 'true'
-        with:
-          registry: harbor.p.gc.onl
-          username: ${{ steps.secrets.outputs.HARBOR_LOGIN }}
-          password: ${{ steps.secrets.outputs.HARBOR_PASSWORD }}
-
       - name: Build docker images
         if: steps.restore-build-cache.outputs.cache-hit != 'true'
         run: docker build -t clang-monkey .
 
       - name: Build FastEdge runtime libs
         if: steps.restore-build-cache.outputs.cache-hit != 'true'
-        run: docker run -v $(pwd)/lib:/usr/src/app/lib clang-monkey
+        run: docker run -v "$(pwd)/lib:/usr/src/app/lib" clang-monkey
 
       - name: Build Javascript libs
         if: steps.restore-build-cache.outputs.cache-hit != 'true'
