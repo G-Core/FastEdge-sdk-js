@@ -1,0 +1,94 @@
+name: Build and Publish Compiler Image
+
+# The build environment for the runtime libs (compiler/Dockerfile). Run by hand when the
+# Dockerfile changes, which is rare; the root Dockerfile pins the published version by digest.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_version:
+        description: "New image version e.g. 0.1.0 (each version is published once)"
+        required: true
+        default: ""
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: g-core/fastedge-sdk-js-compiler
+
+permissions:
+  contents: read
+
+# One publish at a time, so two runs cannot both find a version new and push it.
+concurrency:
+  group: build-compiler-image
+  cancel-in-progress: false
+
+jobs:
+  build_and_push:
+    # The image is public and built from public components: a GitHub-hosted runner needs nothing else.
+    # Publish from main only, so every published version comes from reviewed code.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      # Logged in first, so the check below also sees a private package (a new one starts private).
+      - name: Log in to Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Consumers pin a version by digest, so a version never moves: refuse one that exists.
+      - name: Check the version is new
+        env:
+          TAG: ${{ inputs.tag_version }}
+          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+        run: |
+          [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version: $TAG (expected e.g. 0.1.0)" >&2; exit 1; }
+          # Publish only on a confirmed "not found"; any other error (network, registry) stops the run.
+          if OUT="$(docker buildx imagetools inspect "$IMAGE:$TAG" 2>&1)"; then
+            echo "$IMAGE:$TAG already exists: publish a new version" >&2
+            exit 1
+          fi
+          grep -qi "not found" <<<"$OUT" || { echo "Could not check $IMAGE:$TAG: $OUT" >&2; exit 1; }
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=${{ inputs.tag_version }}
+          flavor: |
+            latest=false
+
+      # amd64 only: the image builds wasm, which runs anywhere, and CI builds it on amd64.
+      - name: Build and push Docker image
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ./compiler/Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Digest to pin
+        env:
+          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          TAG: ${{ inputs.tag_version }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          echo "Pin in the root Dockerfile: $IMAGE:$TAG@$DIGEST" | tee -a "$GITHUB_STEP_SUMMARY"
