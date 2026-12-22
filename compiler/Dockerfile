@@ -35,7 +35,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   wget gpg gpg-agent \
   && wget -qO - https://apt.llvm.org/llvm-snapshot.gpg.key | apt-key add - \
   && echo deb http://apt.llvm.org/${distro}/ llvm-toolchain-${distro}-${clang_version} main > /etc/apt/sources.list.d/llvm.list \
-  && echo deb [arch=amd64 trusted=yes] https://pulp.gc.onl/pulp/content/gcdn-nosign-ubuntu/ ${distro} main > /etc/apt/sources.list.d/gcdn.list \
   && apt-get purge --auto-remove -y gpg gpg-agent \
   && rm -rf /var/lib/apt/lists/*
 
