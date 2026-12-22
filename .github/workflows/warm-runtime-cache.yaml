@@ -1,0 +1,21 @@
+name: Warm runtime cache
+
+# Compiles the runtime wasm and saves the cache pull requests reuse (see build-libs.yaml), when
+# a runtime build input changes on main without a release-branch run. Runs build-libs only: no
+# secrets, no deploy. "Deploy to NPM" refills it for src/, runtime/ and vendor/ changes.
+
+on:
+  push:
+    branches: ['main']
+    paths:
+      - 'compiler/**'
+      - 'Dockerfile'
+      - '.github/workflows/build-libs.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build_libs:
+    uses: ./.github/workflows/build-libs.yaml
