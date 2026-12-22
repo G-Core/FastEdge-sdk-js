@@ -59,10 +59,10 @@ jobs:
         run: |
           if [[ "$DRY_RUN" == "true" ]]; then
             echo "Running NPM release in dry-run mode"
-            echo "dry_run=--dry-run" >> $GITHUB_OUTPUT
+            echo "dry_run=--dry-run" >> "$GITHUB_OUTPUT"
           else
             echo "Running NPM release in production mode"
-            echo "dry_run=" >> $GITHUB_OUTPUT
+            echo "dry_run=" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Semantic Release
@@ -72,4 +72,4 @@ jobs:
           CI: true # Used to bypass husky hooks
           DRY_RUN_FLAG: ${{ steps.dry_run.outputs.dry_run }}
         # The locked copy from pnpm-lock.yaml, never one fetched at release time.
-        run: pnpm exec semantic-release $DRY_RUN_FLAG
+        run: pnpm exec semantic-release ${DRY_RUN_FLAG:+"$DRY_RUN_FLAG"}
