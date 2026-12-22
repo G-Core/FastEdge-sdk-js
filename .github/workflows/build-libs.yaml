@@ -2,6 +2,13 @@ name: Build /libs directory
 
 on:
   workflow_call:
+    inputs:
+      reuse_runtime:
+        description: >-
+          Reuse a runtime wasm built by an earlier non-PR run from identical runtime sources,
+          instead of compiling it (about 13 minutes). Pull requests set this; releases do not.
+        type: boolean
+        default: false
 
 # The compiler image is public and the artifact upload targets this same run,
 # so read-only access to the repository is sufficient.
@@ -38,12 +45,29 @@ jobs:
             types/
           key: ${{ runner.os }}-libs-artifact-${{ github.sha }}
 
+      # The runtime wasm depends only on runtime/ (submodule commits included), compiler/ and
+      # the Dockerfile; their git tree hashes name the cache entry.
+      - name: Runtime sources key
+        id: runtime-key
+        run: |
+          echo "key=${RUNNER_OS}-runtime-wasm-$(git rev-parse HEAD:runtime HEAD:compiler HEAD:Dockerfile | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore runtime wasm
+        id: restore-runtime
+        if: inputs.reuse_runtime && steps.restore-build-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            lib/fastedge-runtime.wasm
+            lib/preview1-adapter.wasm
+          key: ${{ steps.runtime-key.outputs.key }}
+
       - name: Build docker images
-        if: steps.restore-build-cache.outputs.cache-hit != 'true'
+        if: steps.restore-build-cache.outputs.cache-hit != 'true' && steps.restore-runtime.outputs.cache-hit != 'true'
         run: docker build -t clang-monkey .
 
       - name: Build FastEdge runtime libs
-        if: steps.restore-build-cache.outputs.cache-hit != 'true'
+        if: steps.restore-build-cache.outputs.cache-hit != 'true' && steps.restore-runtime.outputs.cache-hit != 'true'
         run: docker run -v "$(pwd)/lib:/usr/src/app/lib" clang-monkey
 
       - name: Build Javascript libs
@@ -58,8 +82,20 @@ jobs:
       - name: Run Integration Tests
         run: pnpm run test:integration
 
+      # Caches are written only by non-PR runs, so a pull request can never put a runtime or
+      # build output in front of a release.
+      - name: Save runtime wasm
+        if: github.event_name != 'pull_request' && steps.restore-build-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            lib/fastedge-runtime.wasm
+            lib/preview1-adapter.wasm
+          key: ${{ steps.runtime-key.outputs.key }}
+
       - name: Save build cache
         id: save-build-cache
+        if: github.event_name != 'pull_request'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
