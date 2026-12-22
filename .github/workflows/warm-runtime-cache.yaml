@@ -1,12 +1,13 @@
 name: Warm runtime cache
 
 # Compiles the runtime wasm and saves the cache pull requests reuse (see build-libs.yaml), when
-# a runtime build input changes on main without a release-branch run. Runs build-libs only: no
+# a runtime build input changes on a release branch without a release run. Runs build-libs only: no
 # secrets, no deploy. "Deploy to NPM" refills it for src/, runtime/ and vendor/ changes.
 
 on:
   push:
-    branches: ['main']
+    # The branches pr-tests.yaml runs for: caches are scoped to the branch that wrote them.
+    branches: ['*.*.x', '*.x', 'main', 'next', 'next-major', 'beta', 'alpha']
     paths:
       - 'compiler/**'
       - 'Dockerfile'
