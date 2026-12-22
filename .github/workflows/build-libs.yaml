@@ -17,7 +17,7 @@ jobs:
     runs-on: [self-hosted, ubuntu-22-04, regular]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - name: Setup Node Environment
         uses: ./.github/setup-node
@@ -32,7 +32,7 @@ jobs:
 
       - name: Restore build cache
         id: restore-build-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             lib/
@@ -41,7 +41,7 @@ jobs:
           key: ${{ runner.os }}-libs-artifact-${{ github.sha }}
 
       - name: Import Secrets
-        uses: hashicorp/vault-action@v3
+        uses: hashicorp/vault-action@4c06c5ccf5c0761b6029f56cfb1dcf5565918a3b # v3.4.0
         if: steps.restore-build-cache.outputs.cache-hit != 'true'
         id: secrets
         with:
@@ -52,7 +52,7 @@ jobs:
             secret/project_fastedge/harbor-robot-account username | HARBOR_LOGIN ;
 
       - name: Login to Harbor
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         if: steps.restore-build-cache.outputs.cache-hit != 'true'
         with:
           registry: harbor.p.gc.onl
@@ -81,7 +81,7 @@ jobs:
 
       - name: Save build cache
         id: save-build-cache
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             lib/
@@ -95,7 +95,7 @@ jobs:
       # have no such restriction. The runtime wasm is built here (Docker +
       # clang, Linux only) and the same bytes are valid on every host.
       - name: Upload runtime libs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: fastedge-runtime-libs
           path: lib/
