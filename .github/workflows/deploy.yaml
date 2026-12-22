@@ -9,6 +9,11 @@ on:
       - 'runtime/**'
       # Vendored build tools (component imports) run on every OS in cross-platform-tests
       - 'vendor/**'
+      # The runtime build inputs: a push (always a dry run) rebuilds the runtime and refills
+      # the cache that pull requests reuse.
+      - 'compiler/**'
+      - 'Dockerfile'
+      - '.github/workflows/build-libs.yaml'
 
   workflow_dispatch: # trigger manually
     inputs:

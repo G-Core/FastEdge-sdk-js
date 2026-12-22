@@ -56,7 +56,9 @@ jobs:
       - name: Runtime sources key
         id: runtime-key
         run: |
-          echo "key=${RUNNER_OS}-runtime-wasm-$(git rev-parse HEAD:runtime HEAD:compiler HEAD:Dockerfile HEAD:.github/workflows/build-libs.yaml | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          # A standalone assignment, so a path that no longer resolves fails the step.
+          hashes=$(git rev-parse HEAD:runtime HEAD:compiler HEAD:Dockerfile HEAD:.github/workflows/build-libs.yaml)
+          echo "key=${RUNNER_OS}-runtime-wasm-$(printf '%s\n' "$hashes" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
       - name: Restore runtime wasm
         id: restore-runtime
@@ -87,8 +89,10 @@ jobs:
       # Caches are written only by runs that compiled the runtime themselves (never a pull
       # request, never with reuse_runtime), so PR validation cannot put a runtime or build
       # output in front of a release.
+      # Also on a full-build cache hit: that lib/ holds a release-built runtime, and saving an
+      # existing key only warns.
       - name: Save runtime wasm
-        if: github.event_name != 'pull_request' && !inputs.reuse_runtime && steps.restore-build-cache.outputs.cache-hit != 'true'
+        if: github.event_name != 'pull_request' && !inputs.reuse_runtime
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
