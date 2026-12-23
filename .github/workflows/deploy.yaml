@@ -18,22 +18,22 @@ on:
         type: boolean
         default: true
 
+permissions:
+  contents: read
+
 jobs:
   # Gihub Actions do not allow regex validation for numbers in *.*.x branch names
   validate_branch_name:
     runs-on: ubuntu-latest
-    # Scoped to this job rather than the whole workflow: a called workflow
-    # cannot be granted more than its caller, and release.yaml needs contents,
-    # issues, pull-requests and id-token write in order to publish.
-    permissions:
-      contents: read
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Validate branch name
         run: |
-          branch_name=$(echo $GITHUB_REF | cut -d'/' -f3)
+          branch_name=$(echo "$GITHUB_REF" | cut -d'/' -f3)
           if [[ $branch_name =~ ^[0-9]+(\.[0-9]+)?\.x$ ]] || [[ $branch_name =~ ^[0-9]+\.x.x$ ]] || [[ $branch_name == "main" ]] || [[ $branch_name == "next" ]] || [[ $branch_name == "next-major" ]] || [[ $branch_name == "beta" ]] || [[ $branch_name == "alpha" ]]; then
             echo "Branch name is valid"
           else
@@ -52,8 +52,6 @@ jobs:
   build_fastedge_artifacts:
     needs: [code_validation, unit_tests]
     uses: ./.github/workflows/build-libs.yaml
-    secrets:
-      VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
 
   cross_platform_tests:
     needs: [build_fastedge_artifacts]
@@ -62,12 +60,17 @@ jobs:
   test_prod_invocation:
     needs: [build_fastedge_artifacts]
     uses: ./.github/workflows/prod-invocation.yaml
-    secrets:
-      VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
+    # A called workflow sees its environment's secrets only when the caller passes `inherit`.
+    secrets: inherit # zizmor: ignore[secrets-inherit] environment secrets reach a called workflow only this way
 
   npm_release:
     needs: [cross_platform_tests, test_prod_invocation]
     uses: ./.github/workflows/release.yaml
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      id-token: write # npm provenance and trusted publishing, as release.yaml requires
     with:
       # Pushes always dry-run; only a manual dispatch with dry_run unticked publishes.
       dry_run: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run }}

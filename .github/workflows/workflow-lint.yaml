@@ -1,0 +1,50 @@
+name: Workflow lint
+
+# The deterministic half of the workflow checklist in SECURITY-REVIEW.md: the classes a
+# linter can find in workflow files. No secrets; safe for fork PRs.
+
+on:
+  pull_request:
+    paths:
+      - ".github/**"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Syntax, expressions, job wiring and shellcheck on run scripts.
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -no-color
+
+      # Classes C1-C5 and C7 (permissions): injection, dangerous triggers, unpinned actions,
+      # cache poisoning, persisted credentials. Suppressions are inline with their reason;
+      # settings in .github/zizmor.yml. The read-only token enables the online audits.
+      - name: zizmor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pipx run zizmor==1.33.1 --format plain .
+
+      # C7 and the C8 inventory: this repository is public, so no job may run on a
+      # self-hosted runner or name the old Vault.
+      - name: No old Vault, no self-hosted runner
+        run: |
+          # Any non-comment line, so a block-list runs-on (- self-hosted) is caught too.
+          if grep -rnE 'puppet-vault|self-hosted' .github --include='*.yml' --include='*.yaml' \
+               --exclude=workflow-lint.yaml | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#'; then
+            echo "::error::a workflow names the old Vault or a self-hosted runner (see above)"
+            exit 1
+          fi

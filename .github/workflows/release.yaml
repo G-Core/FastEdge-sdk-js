@@ -10,6 +10,9 @@ on:
       GH_TOKEN:
         required: true
 
+permissions:
+  contents: read
+
 jobs:
   release:
     name: NPM Release
@@ -22,7 +25,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -32,7 +35,7 @@ jobs:
 
       - name: Restore build cache
         id: restore-build-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             lib/
@@ -56,10 +59,10 @@ jobs:
         run: |
           if [[ "$DRY_RUN" == "true" ]]; then
             echo "Running NPM release in dry-run mode"
-            echo "dry_run=--dry-run" >> $GITHUB_OUTPUT
+            echo "dry_run=--dry-run" >> "$GITHUB_OUTPUT"
           else
             echo "Running NPM release in production mode"
-            echo "dry_run=" >> $GITHUB_OUTPUT
+            echo "dry_run=" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Semantic Release
@@ -67,4 +70,6 @@ jobs:
           # NPM_TOKEN is not set as we are using NPM's Trusted Publishing with OIDC
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
           CI: true # Used to bypass husky hooks
-        run: pnpm dlx semantic-release@25 ${{ steps.dry_run.outputs.dry_run }}
+          DRY_RUN_FLAG: ${{ steps.dry_run.outputs.dry_run }}
+        # The locked copy from pnpm-lock.yaml, never one fetched at release time.
+        run: pnpm exec semantic-release ${DRY_RUN_FLAG:+"$DRY_RUN_FLAG"}
