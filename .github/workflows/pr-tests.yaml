@@ -28,3 +28,21 @@ jobs:
   cross_platform_tests:
     needs: [build_libs]
     uses: ./.github/workflows/cross-platform-tests.yaml
+
+  # The docs site build, so a dependency update that breaks Astro fails here and not on
+  # the next docs deploy.
+  docs_build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the whole workspace, github-pages included.
+      - name: Setup Node Environment
+        uses: ./.github/setup-node
+
+      - name: Build with Astro
+        run: pnpm run build
+        working-directory: ./github-pages
