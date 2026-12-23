@@ -16,9 +16,9 @@
   "license": "ISC",
   "dependencies": {
     "@gcoredev/fastedge-sdk-js": "^2.7.0",
-    "hono": "^4.13.18"
+    "hono": "^4.13.26"
   },
   "devDependencies": {
-    "npm-run-all2": "^9.0.4"
+    "npm-run-all2": "^9.1.0"
   }
 }

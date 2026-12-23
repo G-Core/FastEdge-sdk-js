@@ -1,0 +1,5 @@
+# Configuration for zizmor (workflow-lint.yaml).
+rules:
+  # Style only: local actions are referenced as ./.github/<action>, which is safe.
+  self-repository:
+    disable: true
