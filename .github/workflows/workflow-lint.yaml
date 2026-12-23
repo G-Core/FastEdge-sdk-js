@@ -4,9 +4,9 @@ name: Workflow lint
 # linter can find in workflow files. No secrets; safe for fork PRs.
 
 on:
+  # Every pull request, not only those touching .github/**: the check is required, and a required
+  # check that never runs blocks the merge.
   pull_request:
-    paths:
-      - ".github/**"
   push:
     branches:
       - main
@@ -39,12 +39,12 @@ jobs:
         run: pipx run zizmor==1.33.1 --format plain .
 
       # C7 and the C8 inventory: this repository is public, so no job may run on a
-      # self-hosted runner or name the old Vault.
-      - name: No old Vault, no self-hosted runner
+      # self-hosted runner or use Vault (secrets come from GitHub environments).
+      - name: No Vault, no self-hosted runner
         run: |
           # Any non-comment line, so a block-list runs-on (- self-hosted) is caught too.
-          if grep -rnE 'puppet-vault|self-hosted' .github --include='*.yml' --include='*.yaml' \
+          if grep -rnE 'vault-action|VAULT_TOKEN|vault\.gc\.onl|puppet-vault|self-hosted' .github --include='*.yml' --include='*.yaml' \
                --exclude=workflow-lint.yaml | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#'; then
-            echo "::error::a workflow names the old Vault or a self-hosted runner (see above)"
+            echo "::error::a workflow uses Vault or a self-hosted runner (see above)"
             exit 1
           fi

@@ -30,7 +30,7 @@ below. `workflow-lint.yaml` checks the classes marked *(linted)* on every change
   npm publishing uses trusted publishing (OIDC), not a stored token.
 - **C7 Over-broad tokens** *(partly linted)*. `permissions:` are the least each workflow
   or job needs, with read-only as the default; checkouts that do not push set
-  `persist-credentials: false`. No workflow names a retired secret store.
+  `persist-credentials: false`. No workflow uses Vault: secrets come from GitHub environments.
 - **C8 Runner and repository settings** *(not lintable)*. Self-hosted runner groups must
   not accept public repositories, and release jobs must not run on reused runners with
   leftover tools or images. Checked in the organisation settings, not in this tree.
