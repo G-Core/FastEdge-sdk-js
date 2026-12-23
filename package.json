@@ -79,7 +79,7 @@
     "eslint-plugin-testing-library": "^7.16.3",
     "eslint-plugin-unicorn": "^69.0.0",
     "globals": "^17.14.0",
-    "hono": "^4.13.18",
+    "hono": "^4.13.26",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "npm-run-all2": "^9.1.0",
