@@ -19,6 +19,6 @@
     "hono": "^4.13.18"
   },
   "devDependencies": {
-    "npm-run-all2": "^9.0.4"
+    "npm-run-all2": "^9.1.0"
   }
 }
