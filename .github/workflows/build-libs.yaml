@@ -2,6 +2,13 @@ name: Build /libs directory
 
 on:
   workflow_call:
+    inputs:
+      reuse_runtime:
+        description: >-
+          Reuse a runtime wasm built by an earlier non-PR run from identical runtime sources,
+          instead of compiling it (about 13 minutes). Pull requests set this; releases do not.
+        type: boolean
+        default: false
 
 # The compiler image is public and the artifact upload targets this same run,
 # so read-only access to the repository is sufficient.
@@ -38,17 +45,38 @@ jobs:
             types/
           key: ${{ runner.os }}-libs-artifact-${{ github.sha }}
 
-      - name: Build docker images
-        if: steps.restore-build-cache.outputs.cache-hit != 'true'
-        run: docker build -t clang-monkey .
-
-      - name: Build FastEdge runtime libs
-        if: steps.restore-build-cache.outputs.cache-hit != 'true'
-        run: docker run -v "$(pwd)/lib:/usr/src/app/lib" clang-monkey
-
+      # Typecheck and JS build first: they do not need the runtime wasm, so a type error is
+      # reported before the runtime compile.
       - name: Build Javascript libs
         if: steps.restore-build-cache.outputs.cache-hit != 'true'
         run: pnpm run build:js
+
+      # The runtime wasm depends only on runtime/ (submodule commits included), compiler/, the
+      # Dockerfile and this workflow (the build commands); their git hashes name the cache entry.
+      - name: Runtime sources key
+        id: runtime-key
+        run: |
+          # A standalone assignment, so a path that no longer resolves fails the step.
+          hashes=$(git rev-parse HEAD:runtime HEAD:compiler HEAD:Dockerfile HEAD:.github/workflows/build-libs.yaml)
+          echo "key=${RUNNER_OS}-runtime-wasm-$(printf '%s\n' "$hashes" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore runtime wasm
+        id: restore-runtime
+        if: inputs.reuse_runtime && steps.restore-build-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            lib/fastedge-runtime.wasm
+            lib/preview1-adapter.wasm
+          key: ${{ steps.runtime-key.outputs.key }}
+
+      - name: Build docker images
+        if: steps.restore-build-cache.outputs.cache-hit != 'true' && steps.restore-runtime.outputs.cache-hit != 'true'
+        run: docker build -t clang-monkey .
+
+      - name: Build FastEdge runtime libs
+        if: steps.restore-build-cache.outputs.cache-hit != 'true' && steps.restore-runtime.outputs.cache-hit != 'true'
+        run: docker run -v "$(pwd)/lib:/usr/src/app/lib" clang-monkey
 
       - name: Ensure bin files have execute permissions
         shell: bash
@@ -58,8 +86,23 @@ jobs:
       - name: Run Integration Tests
         run: pnpm run test:integration
 
+      # Caches are written only by runs that compiled the runtime themselves (never a pull
+      # request, never with reuse_runtime), so PR validation cannot put a runtime or build
+      # output in front of a release.
+      # Also on a full-build cache hit: that lib/ holds a release-built runtime, and saving an
+      # existing key only warns.
+      - name: Save runtime wasm
+        if: github.event_name != 'pull_request' && !inputs.reuse_runtime
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            lib/fastedge-runtime.wasm
+            lib/preview1-adapter.wasm
+          key: ${{ steps.runtime-key.outputs.key }}
+
       - name: Save build cache
         id: save-build-cache
+        if: github.event_name != 'pull_request' && !inputs.reuse_runtime
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |

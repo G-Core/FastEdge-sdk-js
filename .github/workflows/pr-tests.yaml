@@ -6,7 +6,7 @@ on:
 
   workflow_dispatch: # trigger manually
 
-# Entry point for fork pull requests, so pin it to read-only explicitly. Both
+# Entry point for fork pull requests, so pin it to read-only explicitly. The
 # called workflows need nothing more.
 permissions:
   contents: read
@@ -17,3 +17,14 @@ jobs:
 
   unit_tests:
     uses: ./.github/workflows/unit-tests.yaml
+
+  # Typecheck, build and integration tests, reusing the runtime wasm from main when the
+  # runtime sources are unchanged; then the build pipeline on Linux, macOS and Windows.
+  build_libs:
+    uses: ./.github/workflows/build-libs.yaml
+    with:
+      reuse_runtime: true
+
+  cross_platform_tests:
+    needs: [build_libs]
+    uses: ./.github/workflows/cross-platform-tests.yaml
