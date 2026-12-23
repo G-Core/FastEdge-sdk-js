@@ -89,7 +89,7 @@ Built-ins the glue uses that are already set up at Wizer time: `Map`, `Symbol`,
    not exist on the glue's global; `contentGlobal` is the app's. Revert the hook afterwards.
 4. **Try a warm-up line** in `GLUE_WARMUP` that touches the built-in the slow step uses, rebuild,
    re-measure. Keep it only if the first call drops; note the size change of the output.
-5. Update the table above and `context/CHANGELOG.md`.
+5. Update the table above.
 
 Re-check after a splicer update (`development/VENDORED_TOOLS.md`): new glue can use built-ins the
 warm-up doesn't cover. Step 2 with a component using many WIT types shows them.
